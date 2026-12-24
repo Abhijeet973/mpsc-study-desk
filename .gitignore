@@ -1,0 +1,8 @@
+/userdata/
+*.apk
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore

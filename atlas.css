@@ -1,0 +1,35 @@
+.atlas-head { display:flex; justify-content:space-between; gap:1rem; align-items:end; margin-bottom:1.1rem; }
+.atlas-head h1 { margin:0; }
+.atlas-head p { margin:.3rem 0 0; color:var(--muted); }
+.atlas-tabs,.atlas-layers,.atlas-zoom { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; }
+.atlas-tabs button[aria-current="page"] { background:#176564; color:white; border-color:#176564; }
+.atlas-layout { display:grid; grid-template-columns:minmax(0, 2.4fr) minmax(240px,1fr); gap:1rem; align-items:start; }
+.atlas-panel { min-width:0; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+.atlas-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding:.7rem; }
+.atlas-layers label { display:inline-flex; align-items:center; gap:4px; font-size:.9rem; }
+.atlas-layers input { accent-color:#176564; }
+.atlas-swatch { width:.55rem; height:.55rem; border-radius:100%; }
+.atlas-swatch.water { background:#196dac; }
+.atlas-swatch.relief { background:#9b592a; }
+.atlas-swatch.sites { background:#6847a1; }
+.atlas-zoom button { padding:.35rem .65rem; }
+#atlas-map { display:block; width:100%; height:clamp(370px, 57vh, 660px); touch-action:none; cursor:grab; background:#e4f1f5; }
+.atlas-hint,.atlas-sources { color:var(--muted); font-size:.88rem; }
+.atlas-hint { margin:.65rem .8rem .75rem; }
+.atlas-details { padding:1rem; }
+.atlas-details h2 { margin:1.1rem 0 .5rem; }
+.atlas-details input,.atlas-details select { width:100%; margin-top:.35rem; font:inherit; padding:.45rem; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:7px; }
+.atlas-details option { padding:.16rem; }
+.atlas-details dl { margin:.55rem 0 1rem; }
+.atlas-details dl div { border-top:1px solid var(--line); padding:.48rem 0; }
+.atlas-details dt { color:var(--muted); font-size:.8rem; font-weight:600; }
+.atlas-details dd { margin:.12rem 0 0; }
+.atlas-details [hidden] { display:none; }
+.atlas-details .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(max-width:880px) {
+  .atlas-layout { grid-template-columns:1fr; }
+  .atlas-head { align-items:flex-start; flex-wrap:wrap; }
+}
+@media(max-width:540px) {
+  #atlas-map { height:390px; }
+}

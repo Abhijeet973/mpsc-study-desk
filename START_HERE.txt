@@ -1,0 +1,51 @@
+MPSC STUDY DESK
+===============
+
+Double-click OPEN_STUDY_DESK.bat. The launcher uses Node.js to open the
+offline Study Desk at http://127.0.0.1:47831 in your default browser.
+Progress is saved to userdata/progress.json beside the app. Clearing the
+browser's data will not remove that file. Keep the userdata folder with the
+app, or use Progress backup to make a portable copy.
+
+To bring over older browser progress, open index.html directly in the same
+browser profile used before. Choose Progress backup > Export progress.
+Then launch OPEN_STUDY_DESK.bat and restore the exported JSON in Progress backup.
+Keep the original browser data until the device copy is restored.
+
+Study material, tests, maps and PDFs are bundled with the app. Source links
+may use the internet when opened.
+
+Revised textbook chapters
+-------------------------
+Indian Polity, History, Geography, Economics and General Science are revised in full.
+All 15 Mathematics chapters and Reasoning Chapters 1 through 15 have worked
+sample questions and 50 original MPSC-style questions with explanations.
+All 12 Current Affairs chapters have referenced lessons and explained MCQs.
+The offline app contains 131 revised chapters and 6,600 original MCQs.
+Read in topic order or jump from Chapter contents. Use Chapter MCQs to
+start the chapter test or choose topics and difficulty.
+Indian Polity Chapters 1 through 3 also have chapter PDFs.
+Revision sheets and available chapter downloads are in the PDF Library.
+
+The library also includes the official MPSC 2024 Group C prelim paper and
+final answer key. Choose Set A when checking answers from the bundled booklet.
+The library includes all 18 revised PDFs. The subject and combined notes
+cover all 131 chapters. The practice books contain the 6,600-question bank
+with explained answer keys. Mathematics and Reasoning use worked questions.
+
+Map sections
+------------
+Open Maharashtra map, India map or World map in the sidebar. Click an area,
+river or marker, or choose a place from the searchable list. The Maharashtra
+section includes all 36 districts, and the India section includes all states
+and union territories. The World section focuses on selected geography points.
+All three maps are drawn locally and work offline.
+
+Progress and tests
+------------------
+Use the launcher to retain progress across browser sessions and browser changes.
+Progress backup exports the device records to JSON and restores earlier backups.
+The timed mock uses 100 items in 60 minutes with a quarter mark deducted for
+an incorrect answer. Use Exam history to reattempt or print results.
+
+See CONTENT_UPGRADE.md for the syllabus crosswalk and all 131 chapter statuses.
