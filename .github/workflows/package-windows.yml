@@ -1,0 +1,79 @@
+name: Package Windows portable app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      RELEASE_TAG: windows-v1.0.6
+      RELEASE_ASSET: MPSC-Study-Desk-Windows-x64-1.0.6.zip
+      NODE_VERSION: v22.24.0
+      NODE_ZIP_SHA256: 4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Assemble and test the portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'mpsc-windows'
+          $app = Join-Path $work 'MPSC Study Desk'
+          New-Item -ItemType Directory -Path $work | Out-Null
+
+          $source = Join-Path $work 'source.zip'
+          git archive --format=zip --output=$source HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Could not archive the GitHub source.' }
+          [IO.Compression.ZipFile]::ExtractToDirectory($source, $app)
+          $pdfs = @(Get-ChildItem -LiteralPath (Join-Path $app 'books') -File -Recurse -Filter '*.pdf')
+          if ($pdfs.Count -ne 26) { throw 'The offline PDF library is incomplete.' }
+
+          $runtime = New-Item -ItemType Directory -Path (Join-Path $app 'runtime')
+          $nodeFolder = "node-${env:NODE_VERSION}-win-x64"
+          $nodeZip = Join-Path $work "$nodeFolder.zip"
+          Invoke-WebRequest -Uri "https://nodejs.org/dist/$env:NODE_VERSION/$nodeFolder.zip" -OutFile $nodeZip
+          if ((Get-FileHash -LiteralPath $nodeZip -Algorithm SHA256).Hash -ne $env:NODE_ZIP_SHA256) {
+            throw 'The official Node.js archive checksum did not match.'
+          }
+          $download = [IO.Compression.ZipFile]::OpenRead($nodeZip)
+          try {
+            foreach ($file in @('node.exe', 'LICENSE')) {
+              $entry = $download.GetEntry("$nodeFolder/$file")
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $runtime.FullName $file))
+            }
+          } finally {
+            $download.Dispose()
+          }
+
+          $node = Join-Path $runtime.FullName 'node.exe'
+          & $node (Join-Path $app 'verify-upgrade.cjs')
+          if ($LASTEXITCODE -ne 0) { throw 'Study material verification failed.' }
+          $archive = Join-Path $env:RUNNER_TEMP $env:RELEASE_ASSET
+          [IO.Compression.ZipFile]::CreateFromDirectory($app, $archive, [IO.Compression.CompressionLevel]::Optimal, $true)
+          $digest = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "Windows ZIP SHA-256: $digest" | Out-File -Append -FilePath $env:GITHUB_STEP_SUMMARY
+
+      - name: Attach ZIP to the Windows release draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $releases = Invoke-RestMethod -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases" -Headers $headers
+          $release = $releases | Where-Object { $_.draft -and $_.tag_name -eq $env:RELEASE_TAG } | Select-Object -First 1
+          if (!$release) { throw 'The Windows release draft was not found.' }
+          $archive = Get-Item -LiteralPath (Join-Path $env:RUNNER_TEMP $env:RELEASE_ASSET)
+          $digest = 'sha256:' + (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $uploadUrl = ($release.upload_url -split '\{')[0] + '?name=' + [uri]::EscapeDataString($archive.Name)
+          $asset = Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers $headers -InFile $archive.FullName -ContentType 'application/zip' -TimeoutSec 180
+          if ($asset.state -ne 'uploaded' -or $asset.size -ne $archive.Length -or $asset.digest -ne $digest) {
+            throw 'GitHub did not confirm the exact Windows ZIP.'
+          }

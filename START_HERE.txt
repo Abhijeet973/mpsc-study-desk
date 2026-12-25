@@ -1,8 +1,11 @@
 MPSC STUDY DESK
 ===============
 
-Double-click OPEN_STUDY_DESK.bat. The launcher uses Node.js to open the
-offline Study Desk at http://127.0.0.1:47831 in your default browser.
+Extract the entire Windows portable ZIP and double-click OPEN_STUDY_DESK.bat.
+The launcher uses the bundled Node.js runtime to open the offline Study Desk
+at http://127.0.0.1:47831 in your default browser. If you downloaded the source
+ZIP or cloned the repository, install Node.js first.
+
 Progress is saved to userdata/progress.json beside the app. Clearing the
 browser's data will not remove that file. Keep the userdata folder with the
 app, or use Progress backup to make a portable copy.
